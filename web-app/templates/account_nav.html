@@ -1,0 +1,12 @@
+<nav aria-label="Account">
+  {% if username %}
+    <a href="{{ url_for('history') }}">Analysis history</a>
+    <form action="{{ url_for('logout') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Sign out of {{ username }}</button>
+    </form>
+  {% else %}
+    <a href="{{ url_for('account', signup=False) }}">Log in</a>
+    <a href="{{ url_for('account', signup=True) }}">Create account</a>
+  {% endif %}
+</nav>

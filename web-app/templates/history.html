@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analysis history</title>
+</head>
+<body>
+  <main>
+    <a href="{{ url_for('record') }}">Microphone recorder</a>
+    <h1>Analysis history</h1>
+    {% for recording in recordings %}
+      <article>
+        <h2><time datetime="{{ recording.created_at.isoformat() }}Z">{{ recording.created_at.strftime("%Y-%m-%d %H:%M UTC") }}</time></h2>
+        {% if recording.audio_type %}
+          <audio controls preload="none" aria-label="Saved recording"
+            src="{{ url_for('history_audio', recording_id=recording._id) }}"></audio>
+        {% else %}
+          <p>Audio was unavailable when this analysis was saved.</p>
+        {% endif %}
+        <ul>
+          {% for sound in recording.scores %}
+            {% set percent = sound.score * 100 %}
+            <li><label>{{ sound.name }} — {{ "%.1f"|format(percent) }}%
+              <meter max="100" value="{{ percent }}"></meter>
+            </label></li>
+          {% endfor %}
+        </ul>
+      </article>
+    {% else %}
+      <p>No analyses saved yet.</p>
+    {% endfor %}
+  </main>
+</body>
+</html>

@@ -9,6 +9,7 @@ from bson.errors import InvalidId
 from pymongo import MongoClient
 
 COLLECTION = "recordings"
+ACCOUNTS = "accounts"
 
 
 @lru_cache(
@@ -59,3 +60,51 @@ def list_recordings(limit=50):
     """Return recordings, newest first"""
     cursor = get_db()[COLLECTION].find().sort("created_at", -1).limit(limit)
     return [_serialize(doc) for doc in cursor]
+
+
+def create_account(username, password_hash):
+    """Use the unique MongoDB document ID to reserve a username."""
+    get_db()[ACCOUNTS].insert_one({"_id": username, "password_hash": password_hash})
+
+
+def get_account(username):
+    """Look up an account by its username."""
+    return get_db()[ACCOUNTS].find_one({"_id": username})
+
+
+def save_analysis(username, analysis):
+    """Save scores and recorded audio for an account."""
+    get_db()[COLLECTION].insert_one(
+        {
+            **analysis,
+            "owner": username,
+            "model": "YAMNet Lite",
+            "status": "done",
+            "created_at": datetime.now(timezone.utc),
+        }
+    )
+
+
+def list_account_analyses(username):
+    """Return the latest 50 analyses belonging to this account."""
+    return list(
+        get_db()[COLLECTION]
+        .find(
+            {"owner": username, "model": "YAMNet Lite"},
+            {"scores": 1, "created_at": 1, "audio_type": 1},
+        )
+        .sort([("created_at", -1), ("_id", -1)])
+        .limit(50)
+    )
+
+
+def get_account_audio(username, recording_id):
+    """Fetch audio only when the recording belongs to this account."""
+    try:
+        object_id = ObjectId(recording_id)
+    except (InvalidId, TypeError):
+        return None
+    return get_db()[COLLECTION].find_one(
+        {"_id": object_id, "owner": username, "audio": {"$exists": True}},
+        {"audio": 1, "audio_type": 1},
+    )

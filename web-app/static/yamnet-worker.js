@@ -11,7 +11,7 @@ async function createClassifier() {
   });
 }
 
-self.onmessage = async ({ data: { version, samples, sampleRate } }) => {
+self.onmessage = async ({ data: { version, samples, sampleRate, audio } }) => {
   try {
     classifierPromise ??= createClassifier().catch((error) => {
       classifierPromise = undefined;
@@ -33,7 +33,7 @@ self.onmessage = async ({ data: { version, samples, sampleRate } }) => {
       .sort((first, second) => second.score - first.score)
       .slice(0, 5)
       .map(({ name, score }) => ({ name, score: score / windows.length }));
-    self.postMessage({ version, results });
+    self.postMessage({ version, results, audio });
   } catch (error) {
     self.postMessage({ version, error: error.message });
   }

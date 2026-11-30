@@ -6,6 +6,8 @@ const playback = document.querySelector("#playback");
 const analysis = document.querySelector("#analysis");
 const analysisStatus = document.querySelector("#analysis-status");
 const soundBars = document.querySelector("#sound-bars");
+const saveStatus = document.querySelector("#save-status");
+const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
 const workerUrl = new URL("yamnet-worker.js", document.currentScript.src);
 
 let recorder;
@@ -34,16 +36,41 @@ function renderSoundBars(results) {
   }));
 }
 
+async function saveAnalysis(version, scores, audio) {
+  if (version === analysisVersion) saveStatus.textContent = "Saving recording…";
+  let message = "Recording and analysis saved to your history.";
+  try {
+    const form = new FormData();
+    form.append("scores", JSON.stringify(scores));
+    form.append("audio", audio);
+    const response = await fetch(analysis.dataset.saveUrl, {
+      method: "POST",
+      headers: { "X-CSRF-Token": csrfToken },
+      body: form,
+    });
+    if (response.status === 413) {
+      message = "Recordings larger than 15 MB cannot be saved.";
+    } else if (!response.ok) {
+      throw new Error(`Save returned HTTP ${response.status}`);
+    }
+  } catch {
+    message = "Could not save this recording and analysis.";
+  }
+  if (pageActive && version === analysisVersion) saveStatus.textContent = message;
+}
+
 async function analyzeRecording(blob) {
   const version = ++analysisVersion;
+  const recordingPage = pageVersion;
   analysis.hidden = false;
   soundBars.replaceChildren();
   analysisStatus.textContent = "Analyzing recording…";
+  saveStatus.textContent = "";
 
   try {
     const decoder = new OfflineAudioContext(1, 1, 16000);
     const audio = await decoder.decodeAudioData(await blob.arrayBuffer());
-    if (!pageActive || version !== analysisVersion) return;
+    if (!pageActive || recordingPage !== pageVersion) return;
 
     const samples = audio.getChannelData(0);
     for (let channel = 1; channel < audio.numberOfChannels; channel += 1) {
@@ -57,9 +84,13 @@ async function analyzeRecording(blob) {
     if (!analysisWorker) {
       const worker = new Worker(workerUrl);
       worker.onmessage = ({ data }) => {
-        if (worker !== analysisWorker || data.version !== analysisVersion) return;
-        if (data.results?.length) renderSoundBars(data.results);
-        else showAnalysisError(data.error);
+        if (worker !== analysisWorker) return;
+        if (data.results?.length) {
+          if (data.version === analysisVersion) renderSoundBars(data.results);
+          if (data.audio) saveAnalysis(data.version, data.results, data.audio);
+        } else if (data.version === analysisVersion) {
+          showAnalysisError(data.error);
+        }
       };
       worker.onerror = (event) => {
         if (worker !== analysisWorker) return;
@@ -69,7 +100,10 @@ async function analyzeRecording(blob) {
       };
       analysisWorker = worker;
     }
-    analysisWorker.postMessage({ version, samples, sampleRate: audio.sampleRate }, [samples.buffer]);
+    analysisWorker.postMessage(
+      { version, samples, sampleRate: audio.sampleRate, audio: csrfToken ? blob : null },
+      [samples.buffer],
+    );
   } catch (error) {
     if (pageActive && version === analysisVersion) showAnalysisError(error);
   }

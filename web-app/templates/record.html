@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Microphone recorder</title>
+  {% if username %}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+  {% endif %}
   <script src="{{ url_for('static', filename='record.js') }}" defer></script>
   <style>
     body { margin: 0; background: #f2f5f9; color: #17223a; font: 1rem system-ui, sans-serif; }
@@ -19,15 +22,18 @@
 <body>
   <main>
     <a href="{{ url_for('index') }}">Home</a>
+    {% include 'account_nav.html' %}
     <h1>Microphone recorder</h1>
+    {% if not username %}<p>Log in to save your analysis history.</p>{% endif %}
     <section aria-label="Recording controls">
       <button id="record" type="button"><span id="record-icon" aria-hidden="true">🎙</span> <span id="record-label">Start recording</span></button>
       <p id="status" role="status">Record audio from your microphone.</p>
       <audio id="playback" controls aria-label="Recorded audio" hidden></audio>
-      <div id="analysis" hidden>
+      <div id="analysis" data-save-url="{{ url_for('save_analysis') }}" hidden>
         <h2>Sound analysis</h2>
         <p id="analysis-status" role="status"></p>
         <div id="sound-bars"></div>
+        <p id="save-status" role="status"></p>
       </div>
     </section>
   </main>
