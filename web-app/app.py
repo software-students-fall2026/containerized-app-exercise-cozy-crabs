@@ -1,7 +1,7 @@
 """Stub Flask app for the subsystem"""
 
 from flask import Flask, render_template
-from database import list_recordings
+from database import get_recording, list_recordings
 
 app = Flask(__name__)
 
@@ -122,6 +122,18 @@ def history():
     return render_template(
         "history.html",
         recordings=recordings,
+    )
+
+
+@app.route("/recording/<recording_id>")
+def recording_detail(recording_id):
+    """Show details for one recording."""
+    recording = get_recording(recording_id)
+    if recording is None:
+        return "Recording not found", 404
+    return render_template(
+        "recording_detail.html",
+        recording=recording,
     )
 
 
