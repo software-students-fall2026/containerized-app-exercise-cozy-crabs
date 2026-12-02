@@ -1,50 +1,49 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Recording statistics</title>
-  <style>
-    body { margin: 0; background: #f2f5f9; color: #17223a; font: 1rem system-ui, sans-serif; }
-    main { max-width: 30rem; margin: 10vh auto; padding: 2rem; }
-    section { background: white; border: 1px solid #dce3ed; border-radius: 1rem; padding: 1.5rem; margin-bottom: 1rem; }
-  </style>
-</head>
-<body>
-  <main>
-    <a href="{{ url_for('index') }}">Home</a>
+{% extends "base.html" %}
+
+{% block title %}Recording statistics · Cozy Crabs{% endblock %}
+
+{% block content %}
     <h1>Recording statistics</h1>
 
-    <section>
-      <h2>Number of recordings</h2>
-      <p>{{ num_recordings }}</p>
-    </section>
-
-    <section>
-      <h2>Average duration</h2>
-      <p>{{ "%.1f"|format(avg_duration) }} seconds</p>
-    </section>
-
-    <section>
-      <h2>Average loudness</h2>
-      <p>{{ "%.1f"|format(avg_loudness) }} dB</p>
-    </section>
-
-    <section>
-      <h2>Maximum loudness</h2>
-      <p>{{ "%.1f"|format(maximum_loudness) }} dB</p>
-    </section>
+    <div class="stat-grid">
+        <div class="card stat">
+            <p class="stat-value">{{ num_recordings }}</p>
+            <p class="stat-label">Recordings</p>
+        </div>
+        <div class="card stat">
+            <p class="stat-value">{{ "%.1f"|format(avg_duration) }} s</p>
+            <p class="stat-label">Average duration</p>
+        </div>
+        <div class="card stat">
+            <p class="stat-value">{{ "%.1f"|format(avg_loudness) }} dB</p>
+            <p class="stat-label">Average loudness</p>
+        </div>
+        <div class="card stat">
+            <p class="stat-value">{{ "%.1f"|format(maximum_loudness) }} dB</p>
+            <p class="stat-label">Maximum loudness</p>
+        </div>
+    </div>
     
-    <section>
+    <section class="card chart-card">
       <h2>Loudness by recording</h2>
-      <canvas id="loudnessChart"></canvas>
+      {% if recording_dates %}
+        <div class="chart-box"><canvas id="loudnessChart"></canvas></div>
+      {% else %}
+        <p class="muted">No loudness data yet</p>
+      {% endif %}
     </section>
 
-    <section>
+    <section class="card chart-card">
       <h2>Recordings per day</h2>
-      <canvas id="recordingsPerDayChart"></canvas>
+      {% if recording_dates %}
+        <div class="chart-box"><canvas id="recordingsPerDayChart"></canvas></div>
+      {% else %}
+        <p class="muted">No recordings yet</p>
+      {% endif %}
     </section>
-  </main>
+{% endblock %}
+
+{% block scripts %}
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <script>
@@ -86,5 +85,4 @@
       }
     });
   </script>
-</body>
-</html>
+{% endblock %}

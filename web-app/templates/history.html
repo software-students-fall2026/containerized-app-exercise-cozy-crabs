@@ -1,23 +1,12 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Recording history</title>
-  <style>
-    body { margin: 0; background: #f2f5f9; color: #17223a; font: 1rem system-ui, sans-serif; }
-    main { max-width: 60rem; margin: 10vh auto; padding: 2rem; }
-    section { background: white; border: 1px solid #dce3ed; border-radius: 1rem; padding: 1.5rem; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #dce3ed; }
-  </style>
-</head>
-<body>
-  <main>
-    <a href="{{ url_for('index') }}">Home</a>
+{% extends "base.html" %}
+
+{% block title %}Recording history · Cozy Crabs{% endblock %}
+
+{% block content %}
     <h1>Recording history</h1>
-    <section>
+    <section class="card">
       {% if recordings %}
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -71,10 +60,9 @@
             {% endfor %}
           </tbody>
         </table>
+      </div>
       {% else %}
         <p>No recordings yet.</p>
       {% endif %}
     </section>
-  </main>
-</body>
-</html>
+{% endblock %}
