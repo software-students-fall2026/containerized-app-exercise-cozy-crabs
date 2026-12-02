@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recording details</title>
+  <style>
+    body { margin: 0; background: #f2f5f9; color: #17223a; font: 1rem system-ui, sans-serif; }
+    main { max-width: 40rem; margin: 10vh auto; padding: 2rem; }
+    section { background: white; border: 1px solid #dce3ed; border-radius: 1rem; padding: 1.5rem; margin-bottom: 1rem; }
+    .sound-row { margin-bottom: 0.75rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="{{ url_for('history') }}">Back to history</a>
+
+    <h1>Recording details</h1>
+
+    <section>
+      <h2>Date</h2>
+      <p>{{ recording.created_at.strftime("%m/%d/%Y %I:%M %p") }}</p>
+    </section>
+
+    <section>
+      <h2>Status</h2>
+      <p>{{ recording.status }}</p>
+    </section>
+
+    <section>
+      <h2>Transcript</h2>
+
+      {% if recording.get("transcript") %}
+        <p>{{ recording["transcript"] }}</p>
+      {% else %}
+        <p>No transcript available.</p>
+      {% endif %}
+    </section>
+
+    {% if recording.get("stats") %}
+      <section>
+        <h2>Audio statistics</h2>
+
+        <p>Duration: {{ recording["stats"]["duration_sec"] }} seconds</p>
+        <p>Average loudness: {{ recording["stats"]["avg_loudness_db"] }} dB</p>
+        <p>Maximum loudness: {{ recording["stats"]["max_loudness_db"] }} dB</p>
+        <p>Minimum loudness: {{ recording["stats"]["min_loudness_db"] }} dB</p>
+      </section>
+    {% else %}
+      <section>
+        <h2>Audio statistics</h2>
+        <p>No audio statistics available.</p>
+      </section>
+    {% endif %}
+
+    <section>
+      <h2>Detected sounds</h2>
+      {% if recording.get("sounds") %}
+        {% for sound in recording["sounds"] %}
+          <div class="sound-row">
+            <strong>{{ sound["name"] }}</strong>
+            <span>{{ "%.1f"|format(sound["score"] * 100) }}%</span>
+          </div>
+        {% endfor %}
+      {% else %}
+        <p>No detected sounds available.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
