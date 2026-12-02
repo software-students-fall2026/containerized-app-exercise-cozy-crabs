@@ -74,3 +74,55 @@ This builds and starts the database, the web app, and the ML client together. On
 > **Mac users:** macOS uses port 5000 for AirPlay. If the page won't load or you get "address already in use", turn off AirPlay Receiver in System Settings → General → AirDrop & Handoff, then run `docker compose up` again.
 
 To stop everything, press `Ctrl+C`, then run:
+```bash
+docker compose down
+```
+
+### 4. (Optional) Load starter data
+
+To fill the dashboard with 20 fake recordings for testing, run this while the containers are up:
+
+```bash
+docker compose exec web-app python seed_data.py
+```
+
+You can run it again at any time. It only replaces previously seeded entries and leaves real recordings alone.
+
+## Development
+
+Each subsystem has its own dependencies managed with [pipenv](https://pipenv.pypa.io/) and needs Python 3.12.
+
+```bash
+pip install pipenv
+
+cd web-app            # or machine-learning-client
+pipenv install --dev
+```
+
+### Running tests
+
+```bash
+pipenv run pytest --cov=. --cov-report=term-missing
+```
+
+Each subsystem must keep at least 80% test coverage. CI fails below that.
+
+### Formatting and linting
+
+```bash
+pipenv run black .
+pipenv run pylint .
+```
+
+Both run automatically on every pull request.
+
+## Continuous integration
+
+GitHub Actions runs three workflows:
+
+- **lint-free** – runs `black` and `pylint` on both subsystems for every push and pull request
+- **ML Client CI** and **Web App CI** – install dependencies, run tests with coverage, and build each Docker image on every pull request to `main` and every merge to `main`
+
+## Task board
+
+See our [project board](https://github.com/orgs/software-students-fall2026/projects/102) for tasks and progress.
