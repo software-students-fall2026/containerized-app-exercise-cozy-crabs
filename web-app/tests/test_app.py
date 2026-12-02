@@ -1,6 +1,7 @@
 """Placeholder tests for the web app"""
 
 from datetime import datetime
+import app as app_module
 from app import app, get_done_recordings, get_summary_stats, get_chart_data
 
 
@@ -72,3 +73,55 @@ def test_history():
     response = client.get("/history")
     assert response.status_code == 200
     assert b"Recording history" in response.data
+
+
+def test_recording_detail(monkeypatch):
+    """Test recording detail page."""
+    recording = {
+        "_id": "123",
+        "created_at": datetime(2026, 12, 1),
+        "status": "done",
+        "transcript": "Test recording",
+        "stats": {
+            "duration_sec": 10,
+            "avg_loudness_db": 20,
+            "max_loudness_db": 30,
+            "min_loudness_db": 10,
+        },
+        "sounds": [
+            {"name": "Speech", "score": 0.8},
+        ],
+    }
+    monkeypatch.setattr(app_module, "get_recording", lambda recording_id: recording)
+    client = app_module.app.test_client()
+    response = client.get("/recording/123")
+
+    assert response.status_code == 200
+    assert b"Recording details" in response.data
+    assert b"Test recording" in response.data
+    assert b"Speech" in response.data
+
+
+def test_recording_detail_not_found(monkeypatch):
+    """Test missing recording detail page."""
+    monkeypatch.setattr(app_module, "get_recording", lambda recording_id: None)
+    client = app_module.app.test_client()
+    response = client.get("/recording/not-real")
+    assert response.status_code == 404
+
+
+def test_recording_detail_missing_analysis(monkeypatch):
+    """Test recording detail without analysis data."""
+    recording = {
+        "_id": "123",
+        "created_at": datetime(2026, 12, 1),
+        "status": "pending",
+    }
+    monkeypatch.setattr(app_module, "get_recording", lambda recording_id: recording)
+    client = app_module.app.test_client()
+    response = client.get("/recording/123")
+
+    assert response.status_code == 200
+    assert b"No transcript available." in response.data
+    assert b"No audio statistics available." in response.data
+    assert b"No detected sounds available." in response.data
