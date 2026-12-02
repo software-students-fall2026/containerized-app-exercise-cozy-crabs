@@ -1,4 +1,3 @@
-# TBI
 services:
   web-app:
     build: 
@@ -6,7 +5,7 @@ services:
       dockerfile: Dockerfile
     container_name: cozy-crabs-webp
     ports:
-      - "5000:5001"
+      - "5000:5000"
     env_file: .env
     volumes:
       - audio_data:/data/audio

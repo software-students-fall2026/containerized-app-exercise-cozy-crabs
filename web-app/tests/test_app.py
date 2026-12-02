@@ -15,7 +15,7 @@ def test_index():
     response = client.get("/")
     assert response.status_code == 200
     assert (
-        b"Hello" in response.data
+        b"Cozy Crabs" in response.data
     )  # The 'b' converts it to a bytes-like object so the test works properly
 
 
