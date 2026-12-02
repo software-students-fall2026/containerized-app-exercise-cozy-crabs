@@ -130,6 +130,18 @@ def history():
     )
 
 
+@app.route("/recording/<recording_id>")
+def recording_detail(recording_id):
+    """Show details for one recording."""
+    recording = get_recording(recording_id)
+    if recording is None:
+        return "Recording not found", 404
+    return render_template(
+        "recording_detail.html",
+        recording=recording,
+    )
+
+
 @app.route("/api/recordings", methods=["POST"])
 def upload_recording():
     """Save an uploaded clip and queue it for analysis"""
