@@ -4,7 +4,11 @@
 
 # Cozy Crabs Sound Classifier
 
-Record a clip from your microphone in the browser, and our app tells you what it hears. A machine learning client uses Google's [YAMNet](https://www.tensorflow.org/hub/tutorials/yamnet) model to recognize sounds in each recording (speech, music, a dog barking, typing, and hundreds of other categories) and measures things like duration and loudness. The results are saved to a database, and a web dashboard shows your recording history, the sounds detected in each clip, and stats across all your recordings.
+Record a clip from your microphone in the browser, and our app tells you what it hears. A machine learning client uses Google's [YAMNet](https://www.tensorflow.org/hub/tutorials/yamnet) model to recognize sounds in each recording (speech, music, clapping, finger snapping, typing, and hundreds of other categories) and measures things like duration and loudness. The results are saved to a database and shown in the web app:
+
+- **Record:** capture a clip in your browser and send it off for analysis
+- **History:** browse every past recording, and open any one to play it back and see its detected sounds and stats
+- **Stats:** charts and totals across all your recordings
 
 The system runs as three Docker containers:
 
@@ -65,10 +69,11 @@ Never commit `.env`. It is already listed in `.gitignore`.
 docker compose up --build
 ```
 
-This builds and starts the database, the web app, and the ML client together. Once everything is running, open **http://localhost:5001** in your browser.
+This builds and starts the database, the web app, and the ML client together. Once everything is running, open **http://localhost:5000** in your browser.
+
+> **Mac users:** macOS uses port 5000 for AirPlay. If the page won't load or you get "address already in use", turn off AirPlay Receiver in System Settings → General → AirDrop & Handoff, then run `docker compose up` again.
 
 To stop everything, press `Ctrl+C`, then run:
-
 ```bash
 docker compose down
 ```
