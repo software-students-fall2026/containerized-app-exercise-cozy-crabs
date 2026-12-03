@@ -1,13 +1,23 @@
 """Shared fixtures for database integration tests"""
 
+import os
+
 import pytest
 import database
+from app import app as web_app
+
+
+@pytest.fixture
+def app(monkeypatch):
+    """Provide the Flask application to pytest-flask."""
+    monkeypatch.setitem(web_app.config, "TESTING", True)
+    return web_app
 
 
 @pytest.fixture(autouse=True)
 def test_db(monkeypatch):
     """Connect to a real MongoDB test database"""
-    uri = "mongodb://localhost:27017/voiceproject_web_test"
+    uri = os.environ.get("TEST_MONGO_URI", "mongodb://localhost:27017/voiceproject_web_test")
 
     monkeypatch.setenv("MONGO_URI", uri)
     database.get_client.cache_clear()
@@ -16,10 +26,12 @@ def test_db(monkeypatch):
 
     # Start each test with an empty collection
     db[database.COLLECTION].delete_many({})
+    db[database.ACCOUNTS].delete_many({})
 
     yield db
 
     # Clean up after the test
     db[database.COLLECTION].delete_many({})
+    db[database.ACCOUNTS].delete_many({})
     database.get_client(uri).close()
     database.get_client.cache_clear()

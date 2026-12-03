@@ -9,6 +9,10 @@
 
     <section class="card">
         <h2>Overview</h2>
+        {% if recording.get("audio_path") %}
+            <audio controls preload="none" aria-label="Saved recording"
+                   src="{{ url_for('recording_audio', recording_id=recording['_id']) }}"></audio>
+        {% endif %}
         <p><strong>Date:</strong> {{ recording.created_at.strftime("%m/%d/%Y %I:%M %p") }}</p>
         <p>
             <strong>Status:</strong>
@@ -17,7 +21,7 @@
     </section>
 
     <section class="card">
-        <h2>Detected sounds</h2>
+        <h2>YAMNet detected sounds</h2>
         {% if recording.get("sounds") %}
             {% for sound in recording["sounds"] %}
             <label class="sound-row">

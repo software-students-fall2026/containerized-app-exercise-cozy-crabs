@@ -5,6 +5,8 @@ const statusMessage = document.querySelector("#status");
 const playback = document.querySelector("#playback");
 const analysis = document.querySelector("#analysis");
 const analysisStatus = document.querySelector("#analysis-status");
+const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+const savedRecording = document.querySelector("#saved-recording");
 const soundBars = document.querySelector("#sound-bars");
 
 let recorder;
@@ -36,13 +38,20 @@ async function analyzeRecording(blob) {
     const version = ++analysisVersion;
     analysis.hidden = false;
     soundBars.replaceChildren();
+    savedRecording.hidden = true;
     analysisStatus.textContent = "Uploading…";
     const form = new FormData();
     form.append("audio", blob, "clip.webm");
     try {
-        const response = await fetch("/api/recordings", { method: "POST", body: form });
+        const response = await fetch("/api/recordings", {
+            method: "POST",
+            headers: { "X-CSRF-Token": csrfToken },
+            body: form,
+        });
         if (!response.ok) throw new Error("Upload failed");
         const { id } = await response.json();
+        if (!pageActive || version !== analysisVersion) return;
+        savedRecording.hidden = false;
         pollResult(id, version);
     } catch (error) {
         if (pageActive && version === analysisVersion) showAnalysisError(error);
@@ -52,15 +61,19 @@ async function analyzeRecording(blob) {
 async function pollResult(id, version) {
     if (!pageActive || version !== analysisVersion) return;
     try {
-        const doc = await (await fetch(`/api/recordings/${id}`)).json();
+        const response = await fetch(`/api/recordings/${id}`);
+        if (!response.ok) throw new Error("Recording status unavailable");
+        const doc = await response.json();
+        if (!pageActive || version !== analysisVersion) return;
+
         if (doc.status === "done") {
-        if (doc.sounds?.length) renderSoundBars(doc.sounds);
-        else analysisStatus.textContent = "No sounds detected.";
+            if (doc.sounds && doc.sounds.length) renderSoundBars(doc.sounds);
+            else analysisStatus.textContent = "No sounds detected.";
         } else if (doc.status === "error") {
-        showAnalysisError();
+            showAnalysisError();
         } else {
-        analysisStatus.textContent = "Analyzing recording…";
-        setTimeout(() => pollResult(id, version), 2000);
+            analysisStatus.textContent = "Analyzing recording…";
+            setTimeout(() => pollResult(id, version), 2000);
         }
     } catch (error) {
         if (pageActive && version === analysisVersion) showAnalysisError(error);

@@ -11,6 +11,7 @@
           <thead>
             <tr>
               <th>Date</th>
+              <th>Recording</th>
               <th>Top sounds</th>
               <th>Duration</th>
               <th>Average loudness</th>
@@ -24,6 +25,14 @@
               <tr>
                 <td>{{ recording.created_at.strftime("%m/%d/%Y %I:%M %p") }}</td>
 
+                <td>
+                  {% if recording.get("audio_path") %}
+                    <audio controls preload="none" aria-label="Saved recording"
+                           src="{{ url_for('recording_audio', recording_id=recording['_id']) }}"></audio>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
                 <td>
                     {% if recording.get("sounds") %}
                         {% for sound in recording["sounds"][:3] %}
