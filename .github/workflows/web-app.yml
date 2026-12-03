@@ -37,7 +37,7 @@ jobs:
           pipenv install --dev
 
       - name: Run tests with coverage
-        run: pipenv run pytest --cov=. --cov-report=term-missing --cov-fail-under=80
+        run: pipenv run pytest --cov=app --cov=database --cov-report=term-missing --cov-fail-under=80
 
       - name: Build Docker image
         run: docker build -t web-app .

@@ -3,6 +3,7 @@
 {% block title %}Microphone recorder{% endblock %}
 
 {% block head %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
 <script src="{{ url_for('static', filename='record.js') }}" defer></script>
 {% endblock %}
 
@@ -16,6 +17,7 @@
         <h2>Sound analysis</h2>
         <p id="analysis-status" role="status"></p>
         <div id="sound-bars"></div>
+        <a id="saved-recording" href="{{ url_for('history') }}" hidden>Recording history</a>
       </div>
     </section>
 {% endblock %}

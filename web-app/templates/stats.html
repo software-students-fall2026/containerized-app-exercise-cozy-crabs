@@ -35,7 +35,7 @@
 
     <section class="card chart-card">
       <h2>Recordings per day</h2>
-      {% if recording_dates %}
+      {% if recs_day_dates %}
         <div class="chart-box"><canvas id="recordingsPerDayChart"></canvas></div>
       {% else %}
         <p class="muted">No recordings yet</p>
@@ -52,7 +52,7 @@
     const maxLoudness = {{ max_loudness_chart | tojson }};
     const ctx = document.getElementById("loudnessChart");
 
-    new Chart(ctx, {
+    if (ctx) new Chart(ctx, {
       type: "line",
       data: {
         labels: recordingDates,
@@ -72,7 +72,7 @@
     const recsDayCounts = {{ recs_day_counts | tojson }};
     const recsPerDayCtx = document.getElementById("recordingsPerDayChart");
 
-    new Chart(recsPerDayCtx, {
+    if (recsPerDayCtx) new Chart(recsPerDayCtx, {
       type: "bar",
       data: {
         labels: recsDayDates,

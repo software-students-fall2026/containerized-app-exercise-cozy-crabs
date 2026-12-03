@@ -180,3 +180,5 @@ tbody tr:hover {
   max-width: 40rem;
   margin: 0 auto;
 }
+
+td audio { min-width: 12rem; }
