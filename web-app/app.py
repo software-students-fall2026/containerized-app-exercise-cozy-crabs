@@ -56,6 +56,7 @@ def check_csrf(token):
 
 def account_required(view):
     """Send signed-out visitors to the account page."""
+
     @wraps(view)
     def wrapped(*args, **kwargs):
         if "username" not in session:
@@ -77,11 +78,20 @@ def account():
     action = request.form.get("action")
 
     if action == "register":
-        if not re.fullmatch(r"[a-z0-9_]{3,32}", username) or not 8 <= len(password) <= 128:
-            return render_template(
-                "account.html",
-                error="Use 3–32 letters, numbers or underscores and an 8–128 character password.",
-            ), 400
+        if (
+            not re.fullmatch(r"[a-z0-9_]{3,32}", username)
+            or not 8 <= len(password) <= 128
+        ):
+            return (
+                render_template(
+                    "account.html",
+                    error=(
+                        "Use 3–32 letters, numbers or underscores "
+                        "and an 8–128 character password."
+                    ),
+                ),
+                400,
+            )
         if not create_account(username, generate_password_hash(password)):
             return render_template("account.html", error="Username already taken."), 409
     elif action == "login":
@@ -89,7 +99,10 @@ def account():
         if len(username) <= 32 and len(password) <= 128:
             user = get_account(username)
         if user is None or not check_password_hash(user["password_hash"], password):
-            return render_template("account.html", error="Invalid username or password."), 401
+            return (
+                render_template("account.html", error="Invalid username or password."),
+                401,
+            )
     else:
         abort(400)
 

@@ -14,10 +14,21 @@ def app(monkeypatch):
     return web_app
 
 
+@pytest.fixture
+def account_client(client):
+    """Return a browser client with an authenticated test session."""
+    with client.session_transaction() as session:
+        session["username"] = "tester"
+        session["csrf_token"] = "test-token"
+    return client
+
+
 @pytest.fixture(autouse=True)
 def test_db(monkeypatch):
     """Connect to a real MongoDB test database"""
-    uri = os.environ.get("TEST_MONGO_URI", "mongodb://localhost:27017/voiceproject_web_test")
+    uri = os.environ.get(
+        "TEST_MONGO_URI", "mongodb://localhost:27017/voiceproject_web_test"
+    )
 
     monkeypatch.setenv("MONGO_URI", uri)
     database.get_client.cache_clear()

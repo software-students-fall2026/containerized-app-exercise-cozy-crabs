@@ -58,7 +58,9 @@ def get_recording(recording_id, owner_id=None):
         object_id = ObjectId(recording_id)
     except (InvalidId, TypeError):
         return None
-    return _serialize(get_db()[COLLECTION].find_one({"_id": object_id, "owner_id": owner_id}))
+    return _serialize(
+        get_db()[COLLECTION].find_one({"_id": object_id, "owner_id": owner_id})
+    )
 
 
 def list_recordings(limit=50, owner_id=None):

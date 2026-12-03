@@ -1,24 +1,17 @@
-"""Placeholder tests for the web app"""
+"""Tests for the web app."""
 
 import io
 import os
+from datetime import datetime
 
-import pytest
 from werkzeug.security import check_password_hash
 
-from datetime import datetime
 import app as app_module
 from app import app, get_done_recordings, get_summary_stats, get_chart_data
 
 import database
 
-
-@pytest.fixture
-def account_client(client):
-    with client.session_transaction() as session:
-        session["username"] = "tester"
-        session["csrf_token"] = "test-token"
-    return client
+TEST_PASSWORD = "example-password"
 
 
 def test_index(client):
@@ -104,7 +97,9 @@ def test_recording_detail(monkeypatch, account_client):
             {"name": "Speech", "score": 0.8},
         ],
     }
-    monkeypatch.setattr(app_module, "get_recording", lambda recording_id, owner_id: recording)
+    monkeypatch.setattr(
+        app_module, "get_recording", lambda recording_id, owner_id: recording
+    )
     response = account_client.get("/recording/123")
 
     assert response.status_code == 200
@@ -115,7 +110,9 @@ def test_recording_detail(monkeypatch, account_client):
 
 def test_recording_detail_not_found(monkeypatch, account_client):
     """Test missing recording detail page."""
-    monkeypatch.setattr(app_module, "get_recording", lambda recording_id, owner_id: None)
+    monkeypatch.setattr(
+        app_module, "get_recording", lambda recording_id, owner_id: None
+    )
     response = account_client.get("/recording/not-real")
     assert response.status_code == 404
 
@@ -127,7 +124,9 @@ def test_recording_detail_missing_analysis(monkeypatch, account_client):
         "created_at": datetime(2026, 12, 1),
         "status": "pending",
     }
-    monkeypatch.setattr(app_module, "get_recording", lambda recording_id, owner_id: recording)
+    monkeypatch.setattr(
+        app_module, "get_recording", lambda recording_id, owner_id: recording
+    )
     response = account_client.get("/recording/123")
 
     assert response.status_code == 200
@@ -170,7 +169,9 @@ def test_history_shows_top_sounds(test_db, account_client):
     assert b"Speech" in response.data
 
 
-def test_upload_saves_file_and_pending_doc(tmp_path, monkeypatch, test_db, account_client):
+def test_upload_saves_file_and_pending_doc(
+    tmp_path, monkeypatch, test_db, account_client
+):
     """Uploading a clip stores the file and queues a pending recording"""
     # Temporarily send test audio files to a test directory, then change back
     monkeypatch.setenv("AUDIO_DIR", str(tmp_path))
@@ -188,7 +189,10 @@ def test_upload_saves_file_and_pending_doc(tmp_path, monkeypatch, test_db, accou
 
 def test_upload_without_file_is_rejected(account_client):
     """A request with no audio gets a 400"""
-    assert account_client.post("/api/recordings", headers={"X-CSRF-Token": "test-token"}).status_code == 400
+    response = account_client.post(
+        "/api/recordings", headers={"X-CSRF-Token": "test-token"}
+    )
+    assert response.status_code == 400
 
 
 def test_status_found_and_missing(account_client):
@@ -201,32 +205,36 @@ def test_status_found_and_missing(account_client):
 
 
 def submit_account(client, username, password, action):
+    """Submit an account form with the current session token."""
     client.get("/account")
     with client.session_transaction() as session:
         token = session["csrf_token"]
-    return client.post("/account", data={
-        "username": username,
-        "password": password,
-        "action": action,
-        "csrf_token": token,
-    })
+    return client.post(
+        "/account",
+        data={
+            "username": username,
+            "password": password,
+            "action": action,
+            "csrf_token": token,
+        },
+    )
 
 
 def test_account_recordings_are_private(test_db, tmp_path, monkeypatch):
+    """Verify password hashing and account-only history, analysis, and playback."""
     monkeypatch.setenv("AUDIO_DIR", str(tmp_path))
     alice = app.test_client()
     bob = app.test_client()
-    password = "example-password"
 
     assert alice.get("/history").location == "/account"
     assert alice.post("/api/recordings").status_code == 401
-    assert submit_account(alice, "Alice", password, "register").status_code == 302
+    assert submit_account(alice, "Alice", TEST_PASSWORD, "register").status_code == 302
     account = test_db[database.ACCOUNTS].find_one({"_id": "alice"})
-    assert check_password_hash(account["password_hash"], password)
+    assert check_password_hash(account["password_hash"], TEST_PASSWORD)
     assert "password" not in account
-    assert submit_account(bob, "Alice", password, "register").status_code == 409
+    assert submit_account(bob, "Alice", TEST_PASSWORD, "register").status_code == 409
     assert submit_account(bob, "Alice", "wrong-password", "login").status_code == 401
-    assert submit_account(bob, "Bob", password, "register").status_code == 302
+    assert submit_account(bob, "Bob", TEST_PASSWORD, "register").status_code == 302
 
     assert alice.post("/api/recordings").status_code == 400
     alice.get("/record")
@@ -244,11 +252,16 @@ def test_account_recordings_are_private(test_db, tmp_path, monkeypatch):
     assert doc["status"] == "pending"
 
     # Mirror the result written onto this recording by the YAMNet worker.
-    test_db[database.COLLECTION].update_one({"_id": doc["_id"]}, {"$set": {
-        "status": "done",
-        "sounds": [{"name": "Typing", "score": 0.8}],
-        "stats": {"duration_sec": 2, "avg_loudness_db": -20},
-    }})
+    test_db[database.COLLECTION].update_one(
+        {"_id": doc["_id"]},
+        {
+            "$set": {
+                "status": "done",
+                "sounds": [{"name": "Typing", "score": 0.8}],
+                "stats": {"duration_sec": 2, "avg_loudness_db": -20},
+            }
+        },
+    )
     detail = f"/recording/{recording_id}"
     status = f"/api/recordings/{recording_id}"
     assert b"Typing" in alice.get("/history").data
@@ -263,5 +276,5 @@ def test_account_recordings_are_private(test_db, tmp_path, monkeypatch):
 
     assert alice.post("/logout", data={"csrf_token": token}).status_code == 302
     assert alice.get(status).status_code == 401
-    assert submit_account(alice, "Alice", password, "login").status_code == 302
+    assert submit_account(alice, "Alice", TEST_PASSWORD, "login").status_code == 302
     assert b"Typing" in alice.get("/history").data
