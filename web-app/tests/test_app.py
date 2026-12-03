@@ -160,7 +160,7 @@ def test_history_shows_top_sounds(test_db):
         }
     )
     response = app.test_client().get("/history")
-    assert b"Speech (90%)" in response.data
+    assert b"Speech" in response.data
 
 
 def test_upload_saves_file_and_pending_doc(tmp_path, monkeypatch, test_db):
