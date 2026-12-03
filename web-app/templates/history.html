@@ -27,7 +27,7 @@
                 <td>
                     {% if recording.get("sounds") %}
                         {% for sound in recording["sounds"][:3] %}
-                        {{ sound["name"] }} ({{ (sound["score"] * 100)|round|int }}%){% if not loop.last %}, {% endif %}
+                        {{ sound["name"] }}{% if not loop.last %}, {% endif %}
                         {% endfor %}
                     {% else %}
                         —
