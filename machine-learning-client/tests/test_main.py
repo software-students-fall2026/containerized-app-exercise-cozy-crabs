@@ -21,7 +21,7 @@ def test_process_pending():
                 handled = main.process_pending()
 
     assert handled == 1
-    mock_save.assert_called_once_with("123", None, stats, sounds=sounds)
+    mock_save.assert_called_once_with("123", stats, sounds=sounds)
 
 
 def test_process_pending_error():

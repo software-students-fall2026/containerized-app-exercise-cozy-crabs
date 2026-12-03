@@ -17,7 +17,7 @@ def process_pending():
         except (ValueError, OSError) as error:
             mark_error(doc["_id"], str(error))
         else:
-            save_result(doc["_id"], None, stats, sounds=sounds)
+            save_result(doc["_id"], stats, sounds=sounds)
         handled += 1
     return handled
 
