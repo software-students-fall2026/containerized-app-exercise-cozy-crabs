@@ -9,6 +9,7 @@ Record a clip from your microphone in the browser, and our app tells you what it
 - **Record:** capture a clip in your browser and send it off for analysis
 - **History:** browse every past recording, and open any one to play it back and see its detected sounds and stats
 - **Stats:** charts and totals across all your recordings
+- **Accounts:** create an account and log in so your recordings, history, and stats stay private to you
 
 The system runs as three Docker containers:
 
@@ -58,7 +59,7 @@ Then open `.env` and fill in real values:
 | --- | --- | --- |
 | `MONGO_URI` | Connection string for MongoDB. Inside Docker the host is the compose service name `mongodb`; running locally without Docker, use `localhost`. | `mongodb://mongodb:27017/voiceproject` |
 | `FLASK_DEBUG` | `1` to turn on Flask debug mode during development, `0` otherwise | `1` |
-| `SECRET_KEY` | Secret used by Flask to sign sessions. Set it to any long random string. | `change-me` |
+| `SECRET_KEY` | Secret Flask uses to sign login sessions. Set it to a long random string, e.g. the output of `python -c "import secrets; print(secrets.token_hex(32))"`. | `change-me` |
 | `AUDIO_DIR` | Folder where the web app saves recordings. Leave this as is when using Docker, or set it to any local folder if not using Docker. | `/data/audio` |
 
 Never commit `.env`. It is already listed in `.gitignore`.
@@ -74,17 +75,24 @@ This builds and starts the database, the web app, and the ML client together. On
 > **Mac users:** macOS uses port 5000 for AirPlay. If the page won't load or you get "address already in use", turn off AirPlay Receiver in System Settings → General → AirDrop & Handoff, then run `docker compose up` again.
 
 To stop everything, press `Ctrl+C`, then run:
+
 ```bash
 docker compose down
-```
 
-### 4. (Optional) Load starter data
+```
+### 4. Create an account
+
+Open **http://localhost:5000** and go to the **Account** page. Pick a username and an 8–128 character password to create an account, or log in to an existing one. Your recordings, history, and stats are private to your account.
+
+### 5. (Optional) Load starter data
 
 To fill the dashboard with 20 fake recordings for testing, run this while the containers are up:
 
 ```bash
 docker compose exec web-app python seed_data.py
 ```
+
+This also creates a demo account that owns the sample recordings. Log in with username **`demo`** and password **`demopassword`** to see them.
 
 You can run it again at any time. It only replaces previously seeded entries and leaves real recordings alone.
 

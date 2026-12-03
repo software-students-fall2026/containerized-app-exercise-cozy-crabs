@@ -3,7 +3,12 @@
 import random
 from datetime import datetime, timedelta, timezone
 
-from database import COLLECTION, get_db
+from werkzeug.security import generate_password_hash
+
+from database import COLLECTION, create_account, get_db
+
+DEMO_USERNAME = "demo"
+DEMO_PASSWORD = "demopassword"
 
 TRANSCRIPTS = [
     "hello? hello hello?",
@@ -24,7 +29,7 @@ SOUNDS = [
 ]
 
 
-def build_fake_recordings(count=20):
+def build_fake_recordings(count=20, owner_id=DEMO_USERNAME):
     """Build fake finished recordings spread over the last two weeks"""
     now = datetime.now(timezone.utc)
     docs = []
@@ -33,6 +38,7 @@ def build_fake_recordings(count=20):
         docs.append(
             {
                 "seeded": True,  # Only seeded entries are overwritten when re-running this program
+                "owner_id": owner_id,
                 "created_at": now - timedelta(days=random.randint(0, 14)),
                 "status": "done",
                 "audio_path": f"/data/audio/seed_{i}.webm",
@@ -57,12 +63,13 @@ def build_fake_recordings(count=20):
 
 
 def main():
-    """Remove old seed data, then insert a fresh batch"""
+    """Create the demo account if needed, then replace old seed data"""
+    create_account(DEMO_USERNAME, generate_password_hash(DEMO_PASSWORD))
     collection = get_db()[COLLECTION]
     collection.delete_many({"seeded": True})
     docs = build_fake_recordings()
     collection.insert_many(docs)
-    print(f"Inserted {len(docs)} fake recordings.")
+    print(f"Inserted {len(docs)} fake recordings for '{DEMO_USERNAME}'.")
 
 
 if __name__ == "__main__":
