@@ -86,7 +86,6 @@ def test_recording_detail(monkeypatch):
         "_id": "123",
         "created_at": datetime(2026, 12, 1),
         "status": "done",
-        "transcript": "Test recording",
         "stats": {
             "duration_sec": 10,
             "avg_loudness_db": 20,
@@ -103,7 +102,7 @@ def test_recording_detail(monkeypatch):
 
     assert response.status_code == 200
     assert b"Recording details" in response.data
-    assert b"Test recording" in response.data
+    assert b"80.0%" in response.data
     assert b"Speech" in response.data
 
 
@@ -127,7 +126,6 @@ def test_recording_detail_missing_analysis(monkeypatch):
     response = client.get("/recording/123")
 
     assert response.status_code == 200
-    assert b"No transcript available." in response.data
     assert b"No audio statistics available." in response.data
     assert b"No detected sounds available." in response.data
 
